@@ -19,9 +19,9 @@ export default function LandingPage() {
             <Link href="/login">
               <Button size="lg">Start free trial</Button>
             </Link>
-            <Link href="/dashboard">
+            <Link href="/request-pilot">
               <Button variant="secondary" size="lg">
-                View dashboard demo
+                Request a pilot
               </Button>
             </Link>
           </div>

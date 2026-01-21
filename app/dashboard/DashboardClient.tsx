@@ -5,9 +5,12 @@ import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
 import { isStale, formatDaysAgo, capitalizeFirst } from '@/lib/utils';
-import { Species, AvailabilityStatus, DashboardFilters, DashboardFoster } from '@/types';
+import { Species, AvailabilityStatus, DashboardFilters, DashboardFoster, OnboardingStatus } from '@/types';
 import { InviteFosterModal } from '@/components/InviteFosterModal';
+import { OnboardingChecklist } from '@/components/OnboardingChecklist';
 
 const speciesOptions: { value: Species | 'all'; label: string }[] = [
   { value: 'all', label: 'All Species' },
@@ -32,9 +35,10 @@ const lastUpdatedOptions: { value: 'all' | 'recent' | 'stale'; label: string }[]
 
 interface DashboardClientProps {
   fosters: DashboardFoster[];
+  onboardingStatus: OnboardingStatus | null;
 }
 
-export function DashboardClient({ fosters }: DashboardClientProps) {
+export function DashboardClient({ fosters, onboardingStatus }: DashboardClientProps) {
   const [filters, setFilters] = useState<DashboardFilters>({
     search: '',
     species: 'all',
@@ -71,6 +75,15 @@ export function DashboardClient({ fosters }: DashboardClientProps) {
 
   return (
     <Container className="py-8">
+      {onboardingStatus && (
+        <OnboardingChecklist
+          hasInvitedFoster={onboardingStatus.hasInvitedFoster}
+          hasSetAvailability={onboardingStatus.hasSetAvailability}
+          hasFosterInOrg={onboardingStatus.hasFosterInOrg}
+          onOpenInviteModal={() => setShowInviteModal(true)}
+        />
+      )}
+
       <div className="mb-8 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Availability Board</h1>
@@ -84,29 +97,27 @@ export function DashboardClient({ fosters }: DashboardClientProps) {
       <div className="mb-6 space-y-4">
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
-            <input
+            <Input
               type="text"
               placeholder="Search fosters..."
               value={filters.search}
               onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
           <div className="flex flex-wrap gap-2">
-            <select
+            <Select
               value={filters.species}
               onChange={(e) =>
                 setFilters({ ...filters, species: e.target.value as Species | 'all' })
               }
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
             >
               {speciesOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               value={filters.availability}
               onChange={(e) =>
                 setFilters({
@@ -114,15 +125,14 @@ export function DashboardClient({ fosters }: DashboardClientProps) {
                   availability: e.target.value as AvailabilityStatus | 'all',
                 })
               }
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
             >
               {availabilityOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               value={filters.lastUpdated}
               onChange={(e) =>
                 setFilters({
@@ -130,19 +140,18 @@ export function DashboardClient({ fosters }: DashboardClientProps) {
                   lastUpdated: e.target.value as 'all' | 'recent' | 'stale',
                 })
               }
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
             >
               {lastUpdatedOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
       </div>
 
-      <div className="text-sm text-gray-500 mb-4">
+      <div className="text-sm text-gray-600 mb-4">
         Showing {filteredFosters.length} of {fosters.length} fosters
       </div>
 
@@ -165,7 +174,7 @@ export function DashboardClient({ fosters }: DashboardClientProps) {
 
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <span className="text-gray-500">Species:</span>
+                  <span className="text-gray-600">Species:</span>
                   <div className="flex flex-wrap gap-1">
                     {foster.species.length > 0 ? (
                       foster.species.map((s) => (
@@ -174,20 +183,20 @@ export function DashboardClient({ fosters }: DashboardClientProps) {
                         </Badge>
                       ))
                     ) : (
-                      <span className="text-gray-400">Not specified</span>
+                      <span className="text-gray-500">Not specified</span>
                     )}
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-gray-500">Capacity:</span>
+                  <span className="text-gray-600">Capacity:</span>
                   <span className="text-gray-900">
                     {foster.capacity} spot{foster.capacity !== 1 ? 's' : ''}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-gray-500">Last updated:</span>
+                  <span className="text-gray-600">Last updated:</span>
                   <span className={stale ? 'text-orange-600' : 'text-gray-900'}>
                     {formatDaysAgo(updatedAt)}
                   </span>

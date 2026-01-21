@@ -101,3 +101,23 @@ export interface AuthUser {
   orgId: string;
   fullName: string;
 }
+
+// Lead capture
+export interface Lead {
+  id: string;
+  org_name: string;
+  contact_name: string | null;
+  email: string;
+  foster_count: number | null;
+  notes: string | null;
+  created_at: string;
+  source: string;
+  status: string;
+}
+
+// Admin onboarding status
+export interface OnboardingStatus {
+  hasInvitedFoster: boolean;
+  hasSetAvailability: boolean;
+  hasFosterInOrg: boolean;
+}
