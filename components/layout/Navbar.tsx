@@ -22,21 +22,19 @@ export function Navbar() {
   const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
-    const fetchUser = async () => {
-      const {
-        data: { user: authUser },
-      } = await supabase.auth.getUser();
+    // Use getSession for reliable client-side auth check
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
 
-      if (authUser) {
+      if (session?.user) {
         const { data: profile } = await supabase
           .from('profiles')
           .select('role')
-          .eq('id', authUser.id)
+          .eq('id', session.user.id)
           .single();
 
-        // Set user even if profile query fails - user is still authenticated
         setUser({
-          id: authUser.id,
+          id: session.user.id,
           role: (profile?.role as UserRole) || 'foster'
         });
       } else {
@@ -44,26 +42,24 @@ export function Navbar() {
       }
     };
 
-    fetchUser();
+    checkSession();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_OUT') {
+      if (event === 'SIGNED_OUT' || !session) {
         setUser(null);
-      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {
-        if (session?.user) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', session.user.id)
-            .single();
+      } else if (session?.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', session.user.id)
+          .single();
 
-          setUser({
-            id: session.user.id,
-            role: (profile?.role as UserRole) || 'foster'
-          });
-        }
+        setUser({
+          id: session.user.id,
+          role: (profile?.role as UserRole) || 'foster'
+        });
       }
     });
 
