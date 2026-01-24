@@ -4,6 +4,10 @@ import { useState } from 'react';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Label } from '@/components/ui/Label';
+import { Textarea } from '@/components/ui/Textarea';
+import { Checkbox } from '@/components/ui/Checkbox';
 import { formatDaysAgo, capitalizeFirst } from '@/lib/utils';
 import { Species } from '@/types';
 import { updateFosterProfile, updateAvailability } from '@/lib/actions/foster';
@@ -101,20 +105,27 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
           <div className="space-y-6">
             {message && (
               <div
-                className={`p-3 text-sm rounded-md border ${
+                className={`p-3 text-sm rounded-md border flex items-start gap-2 ${
                   message.type === 'success'
                     ? 'text-green-600 bg-green-50 border-green-200'
                     : 'text-red-600 bg-red-50 border-red-200'
                 }`}
               >
-                {message.text}
+                {message.type === 'success' ? (
+                  <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                )}
+                <span>{message.text}</span>
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-3">
-                Availability
-              </label>
+              <Label className="mb-3">Availability</Label>
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -123,7 +134,7 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
                   className={`flex-1 py-3 px-4 rounded-md border-2 font-medium transition-colors ${
                     isAvailable
                       ? 'border-green-500 bg-green-50 text-green-700'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
                   Available
@@ -135,7 +146,7 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
                   className={`flex-1 py-3 px-4 rounded-md border-2 font-medium transition-colors ${
                     !isAvailable
                       ? 'border-gray-500 bg-gray-100 text-gray-700'
-                      : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
                   Not Available
@@ -144,76 +155,55 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
             </div>
 
             <div>
-              <label
-                htmlFor="capacity"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Capacity
-              </label>
-              <p className="text-sm text-gray-500 mb-2">
+              <Label htmlFor="capacity">Capacity</Label>
+              <p className="text-sm text-gray-600 mb-2">
                 Maximum number of animals you can foster at once.
               </p>
-              <input
+              <Input
                 type="number"
                 id="capacity"
-                min="0"
-                max="20"
+                min={0}
+                max={20}
                 value={capacity}
                 onChange={(e) => setCapacity(parseInt(e.target.value) || 0)}
-                className="w-24 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full sm:w-32"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Species Supported
-              </label>
-              <p className="text-sm text-gray-500 mb-3">
+              <Label>Species Supported</Label>
+              <p className="text-sm text-gray-600 mb-3">
                 Select all species you are willing to foster.
               </p>
               <div className="flex flex-wrap gap-3">
                 {allSpecies.map((species) => (
-                  <label
+                  <Checkbox
                     key={species}
-                    className="flex items-center gap-2 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selectedSpecies.includes(species)}
-                      onChange={() => handleSpeciesToggle(species)}
-                      className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
-                    />
-                    <span className="text-sm text-gray-700">
-                      {capitalizeFirst(species)}
-                    </span>
-                  </label>
+                    checked={selectedSpecies.includes(species)}
+                    onChange={() => handleSpeciesToggle(species)}
+                    label={capitalizeFirst(species)}
+                  />
                 ))}
               </div>
             </div>
 
             <div>
-              <label
-                htmlFor="notes"
-                className="block text-sm font-medium text-gray-700 mb-1"
-              >
-                Notes
-              </label>
-              <p className="text-sm text-gray-500 mb-2">
+              <Label htmlFor="notes">Notes</Label>
+              <p className="text-sm text-gray-600 mb-2">
                 Any additional information about your fostering situation (yard,
                 other pets, restrictions, etc.).
               </p>
-              <textarea
+              <Textarea
                 id="notes"
                 rows={4}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
                 placeholder="e.g., I have a fenced backyard. No cats that need to be kept separate from dogs."
               />
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-gray-600">
                 Last updated: {formatDaysAgo(new Date(initialProfile.updatedAt))}
               </p>
               <Button onClick={handleSave} disabled={saving}>

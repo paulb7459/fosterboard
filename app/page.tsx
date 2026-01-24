@@ -7,10 +7,10 @@ export default function LandingPage() {
     <div className="min-h-[calc(100vh-4rem)]">
       <Container className="py-16 sm:py-24">
         <div className="text-center max-w-3xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight">
+          <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white tracking-tight">
             Know who&apos;s available to foster—instantly.
           </h1>
-          <p className="mt-6 text-lg text-gray-600">
+          <p className="mt-6 text-lg text-gray-600 dark:text-gray-300">
             FosterBoard helps animal rescues coordinate foster placements with ease.
             No more endless phone calls or outdated spreadsheets.
           </p>
@@ -30,9 +30,9 @@ export default function LandingPage() {
         <div className="mt-20 max-w-2xl mx-auto">
           <ul className="space-y-6">
             <li className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center">
                 <svg
-                  className="w-5 h-5 text-indigo-600"
+                  className="w-5 h-5 text-indigo-600 dark:text-indigo-400"
                   fill="none"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
@@ -46,8 +46,8 @@ export default function LandingPage() {
                 </svg>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Single source of truth</h3>
-                <p className="mt-1 text-gray-600">
+                <h3 className="font-semibold text-gray-900 dark:text-white">Single source of truth</h3>
+                <p className="mt-1 text-gray-600 dark:text-gray-300">
                   All foster availability in one place. No more juggling spreadsheets,
                   texts, and email threads.
                 </p>
@@ -55,9 +55,9 @@ export default function LandingPage() {
             </li>
 
             <li className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center">
                 <svg
-                  className="w-5 h-5 text-indigo-600"
+                  className="w-5 h-5 text-indigo-600 dark:text-indigo-400"
                   fill="none"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
@@ -71,8 +71,8 @@ export default function LandingPage() {
                 </svg>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Faster placements</h3>
-                <p className="mt-1 text-gray-600">
+                <h3 className="font-semibold text-gray-900 dark:text-white">Faster placements</h3>
+                <p className="mt-1 text-gray-600 dark:text-gray-300">
                   Find the right foster in seconds, not hours. Filter by species,
                   capacity, and real-time availability.
                 </p>
@@ -80,9 +80,9 @@ export default function LandingPage() {
             </li>
 
             <li className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center">
                 <svg
-                  className="w-5 h-5 text-indigo-600"
+                  className="w-5 h-5 text-indigo-600 dark:text-indigo-400"
                   fill="none"
                   viewBox="0 0 24 24"
                   strokeWidth="2"
@@ -96,8 +96,8 @@ export default function LandingPage() {
                 </svg>
               </div>
               <div>
-                <h3 className="font-semibold text-gray-900">Less burnout</h3>
-                <p className="mt-1 text-gray-600">
+                <h3 className="font-semibold text-gray-900 dark:text-white">Less burnout</h3>
+                <p className="mt-1 text-gray-600 dark:text-gray-300">
                   Respect your fosters&apos; boundaries. When they say they&apos;re unavailable,
                   the whole team knows instantly.
                 </p>

@@ -8,7 +8,7 @@ interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
 export function Label({ className, children, required, ...props }: LabelProps) {
   return (
     <label
-      className={cn('block text-sm font-medium text-gray-900 mb-1.5', className)}
+      className={cn('block text-sm font-medium text-gray-900 dark:text-gray-100 mb-1.5', className)}
       {...props}
     >
       {children}
