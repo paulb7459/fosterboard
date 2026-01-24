@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { createClient } from '@/lib/supabase/client';
+import { signOut } from '@/lib/actions/auth';
 import type { UserRole } from '@/types';
 
 interface NavUser {
@@ -51,10 +52,8 @@ export function Navbar({ initialUser = null }: NavbarProps) {
   }, [supabase]);
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
     setUser(null);
-    // Force hard navigation to clear server-side cached state
-    window.location.href = '/login';
+    await signOut();
   };
 
   // Build nav links based on user role
