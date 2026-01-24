@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
@@ -19,11 +19,10 @@ export function Navbar() {
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
-    const getUser = async () => {
+    const fetchUser = async () => {
       const {
         data: { user: authUser },
       } = await supabase.auth.getUser();
@@ -35,29 +34,35 @@ export function Navbar() {
           .eq('id', authUser.id)
           .single();
 
-        if (profile) {
-          setUser({ id: authUser.id, role: profile.role as UserRole });
-        }
+        // Set user even if profile query fails - user is still authenticated
+        setUser({
+          id: authUser.id,
+          role: (profile?.role as UserRole) || 'foster'
+        });
+      } else {
+        setUser(null);
       }
-      setLoading(false);
     };
 
-    getUser();
+    fetchUser();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_OUT') {
         setUser(null);
-      } else if (session?.user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', session.user.id)
-          .single();
+      } else if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {
+        if (session?.user) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', session.user.id)
+            .single();
 
-        if (profile) {
-          setUser({ id: session.user.id, role: profile.role as UserRole });
+          setUser({
+            id: session.user.id,
+            role: (profile?.role as UserRole) || 'foster'
+          });
         }
       }
     });
