@@ -21,7 +21,7 @@ export default function LandingPage() {
             </Link>
             <Link href="/request-pilot">
               <Button variant="secondary" size="lg">
-                Request a pilot
+                Schedule a Demo
               </Button>
             </Link>
           </div>
