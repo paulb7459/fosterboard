@@ -128,3 +128,28 @@ export async function getAuthUser() {
     fullName: profile.full_name,
   };
 }
+
+export async function deleteProfile() {
+  const supabase = await createClient();
+
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Not authenticated' };
+  }
+
+  // Delete the profile (this will cascade or be handled by RLS)
+  const { error: profileError } = await supabase
+    .from('profiles')
+    .delete()
+    .eq('id', user.id);
+
+  if (profileError) {
+    return { error: 'Failed to delete profile: ' + profileError.message };
+  }
+
+  // Sign out the user
+  await supabase.auth.signOut();
+
+  redirect('/');
+}

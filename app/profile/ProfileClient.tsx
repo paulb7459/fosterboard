@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/Checkbox';
 import { formatDaysAgo, capitalizeFirst } from '@/lib/utils';
 import { Species } from '@/types';
 import { updateFosterProfile, updateAvailability } from '@/lib/actions/foster';
+import { deleteProfile } from '@/lib/actions/auth';
 
 const allSpecies: Species[] = ['dog', 'cat', 'rabbit', 'bird', 'other'];
 
@@ -34,6 +35,7 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
   );
   const [notes, setNotes] = useState(initialProfile.notes);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -91,12 +93,31 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
     }
   };
 
+  const handleDelete = async () => {
+    if (!confirm('Are you sure you want to delete your profile? This action cannot be undone.')) {
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      const result = await deleteProfile();
+      if (result?.error) {
+        setMessage({ type: 'error', text: result.error });
+        setDeleting(false);
+      }
+      // If successful, the server action will redirect
+    } catch {
+      setMessage({ type: 'error', text: 'Failed to delete profile' });
+      setDeleting(false);
+    }
+  };
+
   return (
     <Container className="py-8">
       <div className="max-w-2xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900">My Foster Profile</h1>
-          <p className="mt-1 text-gray-600">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">My Foster Profile</h1>
+          <p className="mt-1 text-gray-600 dark:text-gray-300">
             Manage your availability and fostering preferences.
           </p>
         </div>
@@ -107,8 +128,8 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
               <div
                 className={`p-3 text-sm rounded-md border flex items-start gap-2 ${
                   message.type === 'success'
-                    ? 'text-green-600 bg-green-50 border-green-200'
-                    : 'text-red-600 bg-red-50 border-red-200'
+                    ? 'text-green-600 bg-green-50 border-green-200 dark:text-green-400 dark:bg-green-900/30 dark:border-green-800'
+                    : 'text-red-600 bg-red-50 border-red-200 dark:text-red-400 dark:bg-red-900/30 dark:border-red-800'
                 }`}
               >
                 {message.type === 'success' ? (
@@ -133,8 +154,8 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
                   disabled={saving}
                   className={`flex-1 py-3 px-4 rounded-md border-2 font-medium transition-colors ${
                     isAvailable
-                      ? 'border-green-500 bg-green-50 text-green-700'
-                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                      ? 'border-green-500 bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
                   }`}
                 >
                   Available
@@ -145,8 +166,8 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
                   disabled={saving}
                   className={`flex-1 py-3 px-4 rounded-md border-2 font-medium transition-colors ${
                     !isAvailable
-                      ? 'border-gray-500 bg-gray-100 text-gray-700'
-                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                      ? 'border-gray-500 bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
+                      : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
                   }`}
                 >
                   Not Available
@@ -156,7 +177,7 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
 
             <div>
               <Label htmlFor="capacity">Capacity</Label>
-              <p className="text-sm text-gray-600 mb-2">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                 Maximum number of animals you can foster at once.
               </p>
               <Input
@@ -172,7 +193,7 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
 
             <div>
               <Label>Species Supported</Label>
-              <p className="text-sm text-gray-600 mb-3">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                 Select all species you are willing to foster.
               </p>
               <div className="flex flex-wrap gap-3">
@@ -189,7 +210,7 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
 
             <div>
               <Label htmlFor="notes">Notes</Label>
-              <p className="text-sm text-gray-600 mb-2">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
                 Any additional information about your fostering situation (yard,
                 other pets, restrictions, etc.).
               </p>
@@ -202,8 +223,8 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
               />
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-gray-200">
-              <p className="text-sm text-gray-600">
+            <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+              <p className="text-sm text-gray-600 dark:text-gray-400">
                 Last updated: {formatDaysAgo(new Date(initialProfile.updatedAt))}
               </p>
               <Button onClick={handleSave} disabled={saving}>
@@ -211,6 +232,22 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
               </Button>
             </div>
           </div>
+        </Card>
+
+        {/* Delete Profile Section - for testing */}
+        <Card className="p-6 mt-6 border-red-200 dark:border-red-800">
+          <h2 className="text-lg font-semibold text-red-600 dark:text-red-400 mb-2">Danger Zone</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            Delete your profile permanently. This action cannot be undone.
+          </p>
+          <Button
+            variant="secondary"
+            onClick={handleDelete}
+            disabled={deleting}
+            className="border-red-300 text-red-600 hover:bg-red-50 dark:border-red-700 dark:text-red-400 dark:hover:bg-red-900/30"
+          >
+            {deleting ? 'Deleting...' : 'Delete Profile'}
+          </Button>
         </Card>
       </div>
     </Container>
