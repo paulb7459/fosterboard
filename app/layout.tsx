@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
+import { createClient } from "@/lib/supabase/server";
+import type { UserRole } from "@/types";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,17 +20,37 @@ export const metadata: Metadata = {
   description: "A SaaS app for foster-based animal rescues to manage foster availability",
 };
 
-export default function RootLayout({
+async function getServerUser() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) return null;
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  return {
+    id: user.id,
+    role: (profile?.role as UserRole) || 'foster'
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const serverUser = await getServerUser();
+
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-gray-900`}
       >
-        <Navbar />
+        <Navbar initialUser={serverUser} />
         <main>{children}</main>
       </body>
     </html>

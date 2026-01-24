@@ -14,61 +14,38 @@ interface NavUser {
   role: UserRole;
 }
 
-export function Navbar() {
+interface NavbarProps {
+  initialUser?: NavUser | null;
+}
+
+export function Navbar({ initialUser = null }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [user, setUser] = useState<NavUser | null>(null);
+  const [user, setUser] = useState<NavUser | null>(initialUser);
   const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
-    // Check auth session on mount
-    const checkSession = async () => {
-      // First try to get existing session
-      let { data: { session } } = await supabase.auth.getSession();
+    // Listen for auth changes (sign in/out)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async (event: string, session: any) => {
+        if (event === 'SIGNED_OUT') {
+          setUser(null);
+        } else if (event === 'SIGNED_IN' && session?.user) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', session.user.id)
+            .single();
 
-      // If no session, try refreshing (handles cookie sync issues)
-      if (!session) {
-        const { data } = await supabase.auth.refreshSession();
-        session = data.session;
+          setUser({
+            id: session.user.id,
+            role: (profile?.role as UserRole) || 'foster'
+          });
+        }
       }
-
-      if (session?.user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', session.user.id)
-          .single();
-
-        setUser({
-          id: session.user.id,
-          role: (profile?.role as UserRole) || 'foster'
-        });
-      } else {
-        setUser(null);
-      }
-    };
-
-    checkSession();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'SIGNED_OUT' || !session) {
-        setUser(null);
-      } else if (session?.user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', session.user.id)
-          .single();
-
-        setUser({
-          id: session.user.id,
-          role: (profile?.role as UserRole) || 'foster'
-        });
-      }
-    });
+    );
 
     return () => subscription.unsubscribe();
   }, [supabase]);
