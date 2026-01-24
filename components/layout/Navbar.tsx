@@ -22,9 +22,16 @@ export function Navbar() {
   const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
-    // Use getSession for reliable client-side auth check
+    // Check auth session on mount
     const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
+      // First try to get existing session
+      let { data: { session } } = await supabase.auth.getSession();
+
+      // If no session, try refreshing (handles cookie sync issues)
+      if (!session) {
+        const { data } = await supabase.auth.refreshSession();
+        session = data.session;
+      }
 
       if (session?.user) {
         const { data: profile } = await supabase
