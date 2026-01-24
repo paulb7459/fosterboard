@@ -21,9 +21,9 @@ function ChecklistItem({ completed, title, description, action }: ChecklistItemP
     <div className="flex items-start gap-3">
       <div className="flex-shrink-0 mt-0.5">
         {completed ? (
-          <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center">
+          <div className="w-5 h-5 rounded-full bg-green-100 dark:bg-green-900/50 flex items-center justify-center">
             <svg
-              className="w-3.5 h-3.5 text-green-600"
+              className="w-3.5 h-3.5 text-green-600 dark:text-green-400"
               fill="none"
               viewBox="0 0 24 24"
               strokeWidth="2.5"
@@ -33,14 +33,14 @@ function ChecklistItem({ completed, title, description, action }: ChecklistItemP
             </svg>
           </div>
         ) : (
-          <div className="w-5 h-5 rounded-full border-2 border-gray-300" />
+          <div className="w-5 h-5 rounded-full border-2 border-gray-300 dark:border-gray-500" />
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className={`text-sm font-medium ${completed ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
+        <p className={`text-sm font-medium ${completed ? 'text-gray-500 dark:text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>
           {title}
         </p>
-        <p className="text-sm text-gray-500 mt-0.5">{description}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">{description}</p>
       </div>
       {action && !completed && <div className="flex-shrink-0">{action}</div>}
     </div>
@@ -61,11 +61,11 @@ export function OnboardingChecklist({
   }
 
   return (
-    <Card className="p-5 mb-6 bg-indigo-50 border-indigo-100">
+    <Card className="p-5 mb-6 bg-indigo-50 dark:bg-indigo-950/50 border-indigo-100 dark:border-indigo-900">
       <div className="flex items-center gap-2 mb-4">
-        <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center">
           <svg
-            className="w-4 h-4 text-indigo-600"
+            className="w-4 h-4 text-indigo-600 dark:text-indigo-400"
             fill="none"
             viewBox="0 0 24 24"
             strokeWidth="2"
@@ -78,7 +78,7 @@ export function OnboardingChecklist({
             />
           </svg>
         </div>
-        <h2 className="text-lg font-semibold text-gray-900">Getting Started</h2>
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Getting Started</h2>
       </div>
 
       <div className="space-y-4">
