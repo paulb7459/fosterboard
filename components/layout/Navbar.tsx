@@ -52,7 +52,9 @@ export function Navbar({ initialUser = null }: NavbarProps) {
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
-    router.push('/login');
+    setUser(null);
+    // Force hard navigation to clear server-side cached state
+    window.location.href = '/login';
   };
 
   // Build nav links based on user role
