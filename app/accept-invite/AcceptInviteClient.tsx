@@ -117,15 +117,15 @@ export function AcceptInviteClient({
     return (
       <Container className="py-16">
         <Card className="max-w-md mx-auto p-6">
-          <h1 className="text-xl font-bold text-gray-900 mb-4 text-center">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-4 text-center">
             Join {orgName}
           </h1>
-          <p className="text-gray-600 mb-6 text-center">
+          <p className="text-gray-600 dark:text-gray-300 mb-6 text-center">
             You&apos;ve been invited to join as a foster. Click below to accept.
           </p>
 
           {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md mb-4 flex items-start gap-2">
+            <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md mb-4 flex items-start gap-2 dark:bg-red-900/30 dark:border-red-800 dark:text-red-400">
               <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>
@@ -150,10 +150,10 @@ export function AcceptInviteClient({
     return (
       <Container className="py-16">
         <Card className="max-w-md mx-auto p-6">
-          <h1 className="text-xl font-bold text-gray-900 mb-4 text-center">
+          <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-4 text-center">
             Join {orgName}
           </h1>
-          <p className="text-gray-600 mb-6 text-center">
+          <p className="text-gray-600 dark:text-gray-300 mb-6 text-center">
             You&apos;ve been invited to join as a foster. Create an account or sign
             in to accept.
           </p>
@@ -179,10 +179,10 @@ export function AcceptInviteClient({
   return (
     <Container className="py-16">
       <Card className="max-w-md mx-auto p-6">
-        <h1 className="text-xl font-bold text-gray-900 mb-4 text-center">
+        <h1 className="text-xl font-bold text-gray-900 dark:text-white mb-4 text-center">
           {mode === 'signup' ? 'Create Account' : 'Sign In'}
         </h1>
-        <p className="text-gray-600 mb-6 text-center">
+        <p className="text-gray-600 dark:text-gray-300 mb-6 text-center">
           {mode === 'signup'
             ? `Create an account to join ${orgName}`
             : `Sign in to accept your invite to ${orgName}`}
@@ -193,7 +193,7 @@ export function AcceptInviteClient({
           className="space-y-5"
         >
           {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md flex items-start gap-2">
+            <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md flex items-start gap-2 dark:bg-red-900/30 dark:border-red-800 dark:text-red-400">
               <svg className="w-5 h-5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>
@@ -237,7 +237,7 @@ export function AcceptInviteClient({
           <button
             type="button"
             onClick={() => setMode(mode === 'signup' ? 'signin' : 'signup')}
-            className="text-sm text-indigo-600 hover:text-indigo-500"
+            className="text-sm text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
           >
             {mode === 'signup'
               ? 'Already have an account? Sign in'
