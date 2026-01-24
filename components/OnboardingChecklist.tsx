@@ -49,11 +49,10 @@ function ChecklistItem({ completed, title, description, action }: ChecklistItemP
 
 export function OnboardingChecklist({
   hasInvitedFoster,
-  hasSetAvailability,
   hasFosterInOrg,
   onOpenInviteModal,
 }: OnboardingChecklistProps) {
-  const allComplete = hasInvitedFoster && hasSetAvailability && hasFosterInOrg;
+  const allComplete = hasInvitedFoster && hasFosterInOrg;
 
   // Hide the checklist if all items are complete
   if (allComplete) {
@@ -90,19 +89,6 @@ export function OnboardingChecklist({
             <Button size="sm" onClick={onOpenInviteModal}>
               Invite
             </Button>
-          }
-        />
-
-        <ChecklistItem
-          completed={hasSetAvailability}
-          title="Set your availability"
-          description="Let your team know if you can take fosters too."
-          action={
-            <Link href="/profile">
-              <Button size="sm" variant="secondary">
-                Go to profile
-              </Button>
-            </Link>
           }
         />
 

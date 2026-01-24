@@ -118,6 +118,5 @@ export interface Lead {
 // Admin onboarding status
 export interface OnboardingStatus {
   hasInvitedFoster: boolean;
-  hasSetAvailability: boolean;
   hasFosterInOrg: boolean;
 }

@@ -31,23 +31,14 @@ export async function getOnboardingStatus(): Promise<OnboardingStatus | null> {
     .select('*', { count: 'exact', head: true })
     .eq('org_id', profile.org_id);
 
-  // Check if admin has set their own availability (row exists)
-  const { data: availability } = await supabase
-    .from('availability')
-    .select('id')
-    .eq('user_id', user.id)
-    .single();
-
-  // Check if there's at least 1 foster profile in the org (excluding admin's own if they have one)
+  // Check if there's at least 1 foster in the org
   const { count: fosterCount } = await supabase
     .from('foster_profiles')
     .select('*', { count: 'exact', head: true })
-    .eq('org_id', profile.org_id)
-    .neq('user_id', user.id);
+    .eq('org_id', profile.org_id);
 
   return {
     hasInvitedFoster: (inviteCount ?? 0) > 0,
-    hasSetAvailability: !!availability,
     hasFosterInOrg: (fosterCount ?? 0) > 0,
   };
 }

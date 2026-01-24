@@ -78,7 +78,6 @@ export function DashboardClient({ fosters, onboardingStatus }: DashboardClientPr
       {onboardingStatus && (
         <OnboardingChecklist
           hasInvitedFoster={onboardingStatus.hasInvitedFoster}
-          hasSetAvailability={onboardingStatus.hasSetAvailability}
           hasFosterInOrg={onboardingStatus.hasFosterInOrg}
           onOpenInviteModal={() => setShowInviteModal(true)}
         />
