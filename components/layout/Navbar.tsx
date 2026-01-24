@@ -70,14 +70,11 @@ export function Navbar() {
     router.push('/login');
   };
 
-  // Build nav links based on auth state and role
-  const navLinks = [];
-  if (user) {
-    if (user.role === 'admin') {
-      navLinks.push({ href: '/dashboard', label: 'Dashboard' });
-    }
-    navLinks.push({ href: '/profile', label: 'Profile' });
-  }
+  // Build nav links - always show Dashboard and Profile for demo accessibility
+  const navLinks = [
+    { href: '/dashboard', label: 'Dashboard' },
+    { href: '/profile', label: 'Profile' },
+  ];
 
   return (
     <nav className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 sticky top-0 z-50">
@@ -108,9 +105,7 @@ export function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-4">
-            {loading ? (
-              <div className="h-8 w-16" />
-            ) : user ? (
+            {user ? (
               <Button variant="secondary" size="sm" onClick={handleSignOut}>
                 Sign out
               </Button>
@@ -180,28 +175,26 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            {!loading && (
-              user ? (
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handleSignOut();
-                  }}
-                  className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-800"
-                >
-                  Sign out
-                </button>
-              ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2"
-                >
-                  <Button variant="primary" size="sm" className="w-full">
-                    Log in
-                  </Button>
-                </Link>
-              )
+            {user ? (
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleSignOut();
+                }}
+                className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-800"
+              >
+                Sign out
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2"
+              >
+                <Button variant="primary" size="sm" className="w-full">
+                  Log in
+                </Button>
+              </Link>
             )}
           </div>
         )}
