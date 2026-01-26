@@ -163,7 +163,7 @@ export function RequestPilotClient() {
         </div>
 
         <Button type="submit" className="w-full" disabled={formState === 'submitting'}>
-          {formState === 'submitting' ? 'Submitting...' : 'Request a pilot'}
+          {formState === 'submitting' ? 'Submitting...' : 'Request a demo'}
         </Button>
       </form>
     </Card>

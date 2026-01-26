@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   description: "A SaaS app for foster-based animal rescues to manage foster availability",
 };
 
+// Force dynamic rendering to ensure auth is checked on each request
+export const dynamic = 'force-dynamic';
+
 async function getServerUser() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

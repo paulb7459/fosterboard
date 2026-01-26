@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -23,7 +22,6 @@ export function AcceptInviteClient({
   email,
   isLoggedIn,
 }: AcceptInviteClientProps) {
-  const router = useRouter();
   const [mode, setMode] = useState<'prompt' | 'signup' | 'signin'>(
     isLoggedIn ? 'prompt' : 'prompt'
   );
@@ -43,7 +41,7 @@ export function AcceptInviteClient({
       if (result.error) {
         setError(result.error);
       } else {
-        router.push('/profile');
+        window.location.href = '/profile';
       }
     } catch {
       setError('Failed to accept invite');
@@ -73,7 +71,7 @@ export function AcceptInviteClient({
       if (result.error) {
         setError(result.error);
       } else {
-        router.push('/profile');
+        window.location.href = '/profile';
       }
     } catch {
       setError('Failed to sign up');
@@ -103,7 +101,7 @@ export function AcceptInviteClient({
       if (result.error) {
         setError(result.error);
       } else {
-        router.push('/profile');
+        window.location.href = '/profile';
       }
     } catch {
       setError('Failed to sign in');

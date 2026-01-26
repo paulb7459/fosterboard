@@ -28,11 +28,17 @@ export default function LoginPage() {
         const result = await signUp(email, password, fullName, orgName);
         if (result?.error) {
           setError(result.error);
+        } else if (result?.redirectTo) {
+          // Hard navigation to ensure server state is refreshed
+          window.location.href = result.redirectTo;
         }
       } else {
         const result = await signIn(email, password);
         if (result?.error) {
           setError(result.error);
+        } else if (result?.redirectTo) {
+          // Hard navigation to ensure server state is refreshed
+          window.location.href = result.redirectTo;
         }
       }
     } catch {

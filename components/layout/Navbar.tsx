@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useState, useEffect, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
@@ -21,12 +21,32 @@ interface NavbarProps {
 
 export function Navbar({ initialUser = null }: NavbarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(initialUser);
   const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
+    // If no initialUser from server, check client-side session
+    const checkSession = async () => {
+      if (!user) {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', session.user.id)
+            .single();
+
+          setUser({
+            id: session.user.id,
+            role: (profile?.role as UserRole) || 'foster'
+          });
+        }
+      }
+    };
+
+    checkSession();
+
     // Listen for auth changes (sign in/out)
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -49,11 +69,14 @@ export function Navbar({ initialUser = null }: NavbarProps) {
     );
 
     return () => subscription.unsubscribe();
-  }, [supabase]);
+  }, [supabase, user]);
 
   const handleSignOut = async () => {
     setUser(null);
-    await signOut();
+    const result = await signOut();
+    if (result?.redirectTo) {
+      window.location.href = result.redirectTo;
+    }
   };
 
   // Build nav links based on user role

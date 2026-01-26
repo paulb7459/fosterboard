@@ -22,6 +22,8 @@ interface ProfileClientProps {
     capacity: number;
     species: string[];
     notes: string;
+    phone: string;
+    okToText: boolean;
     isAvailable: boolean;
     updatedAt: string;
   };
@@ -34,6 +36,8 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
     initialProfile.species
   );
   const [notes, setNotes] = useState(initialProfile.notes);
+  const [phone, setPhone] = useState(initialProfile.phone);
+  const [okToText, setOkToText] = useState(initialProfile.okToText);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState<{
@@ -79,6 +83,8 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
         capacity,
         species: selectedSpecies,
         notes,
+        phone,
+        okToText,
       });
 
       if (result.error) {
@@ -104,8 +110,9 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
       if (result?.error) {
         setMessage({ type: 'error', text: result.error });
         setDeleting(false);
+      } else if (result?.redirectTo) {
+        window.location.href = result.redirectTo;
       }
-      // If successful, the server action will redirect
     } catch {
       setMessage({ type: 'error', text: 'Failed to delete profile' });
       setDeleting(false);
@@ -221,6 +228,40 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g., I have a fenced backyard. No cats that need to be kept separate from dogs."
               />
+            </div>
+
+            <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+              <h3 className="text-base font-medium text-gray-900 dark:text-white mb-4">
+                Contact Preferences
+              </h3>
+
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                    Optional. Admins may use this to contact you about placements.
+                  </p>
+                  <Input
+                    type="tel"
+                    id="phone"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="(555) 123-4567"
+                    className="w-full sm:w-64"
+                  />
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    checked={okToText}
+                    onChange={() => setOkToText(!okToText)}
+                    label="OK to text me"
+                  />
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                    Allow admins to send text messages to this number.
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">

@@ -1,7 +1,6 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { redirect } from 'next/navigation';
 import { Profile } from '@/types';
 
 export async function signIn(email: string, password: string) {
@@ -28,11 +27,9 @@ export async function signIn(email: string, password: string) {
     .eq('id', user.id)
     .single();
 
-  if (profile?.role === 'admin') {
-    redirect('/dashboard');
-  } else {
-    redirect('/profile');
-  }
+  // Return redirect URL for client to handle (avoids AbortError from server-side redirect)
+  const redirectTo = profile?.role === 'admin' ? '/dashboard' : '/profile';
+  return { redirectTo };
 }
 
 export async function signUp(
@@ -92,13 +89,15 @@ export async function signUp(
     return { error: 'Failed to create profile: ' + profileError.message };
   }
 
-  redirect('/dashboard');
+  // Return redirect URL for client to handle (avoids AbortError from server-side redirect)
+  return { redirectTo: '/dashboard' };
 }
 
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect('/login');
+  // Return redirect URL for client to handle (avoids AbortError from server-side redirect)
+  return { redirectTo: '/login' };
 }
 
 export async function getAuthUser() {
@@ -151,5 +150,6 @@ export async function deleteProfile() {
   // Sign out the user
   await supabase.auth.signOut();
 
-  redirect('/');
+  // Return redirect URL for client to handle (avoids AbortError from server-side redirect)
+  return { redirectTo: '/' };
 }

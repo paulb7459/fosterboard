@@ -1,8 +1,9 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
+import { getEmailForUser } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
-import { DashboardFoster } from '@/types';
+import { DashboardFoster, FosterDetail } from '@/types';
 
 export async function getDashboardFosters(): Promise<{
   fosters: DashboardFoster[];
@@ -84,6 +85,8 @@ export async function updateFosterProfile(data: {
   capacity: number;
   species: string[];
   notes: string;
+  phone: string;
+  okToText: boolean;
 }) {
   const supabase = await createClient();
 
@@ -101,6 +104,8 @@ export async function updateFosterProfile(data: {
       capacity: data.capacity,
       species: data.species,
       notes: data.notes,
+      phone: data.phone || null,
+      ok_to_text: data.okToText,
     })
     .eq('user_id', user.id);
 
@@ -175,4 +180,117 @@ export async function getMyFosterProfile() {
     availability,
     email: user.email,
   };
+}
+
+export async function getFosterDetail(userId: string): Promise<{
+  foster: FosterDetail | null;
+  error?: string;
+}> {
+  const supabase = await createClient();
+
+  // Get current user and verify admin
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { foster: null, error: 'Not authenticated' };
+  }
+
+  const { data: adminProfile } = await supabase
+    .from('profiles')
+    .select('org_id, role')
+    .eq('id', user.id)
+    .single();
+
+  if (!adminProfile || adminProfile.role !== 'admin') {
+    return { foster: null, error: 'Not authorized' };
+  }
+
+  // Get foster profile (including admin_notes, phone, ok_to_text)
+  const { data: fosterProfile, error: fpError } = await supabase
+    .from('foster_profiles')
+    .select('user_id, capacity, species, notes, admin_notes, phone, ok_to_text, updated_at')
+    .eq('user_id', userId)
+    .eq('org_id', adminProfile.org_id)
+    .single();
+
+  if (fpError || !fosterProfile) {
+    return { foster: null, error: 'Foster not found' };
+  }
+
+  // Get profile name
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name')
+    .eq('id', userId)
+    .single();
+
+  // Get availability
+  const { data: availability } = await supabase
+    .from('availability')
+    .select('is_available, updated_at')
+    .eq('user_id', userId)
+    .single();
+
+  // Get email using admin client (secure access to auth.users)
+  const fosterEmail = await getEmailForUser(userId);
+
+  return {
+    foster: {
+      user_id: fosterProfile.user_id,
+      full_name: profile?.full_name || 'Unknown',
+      email: fosterEmail,
+      phone: fosterProfile.phone,
+      ok_to_text: fosterProfile.ok_to_text,
+      capacity: fosterProfile.capacity,
+      species: fosterProfile.species,
+      notes: fosterProfile.notes,
+      admin_notes: fosterProfile.admin_notes,
+      is_available: availability?.is_available ?? false,
+      availability_updated_at: availability?.updated_at ?? new Date().toISOString(),
+      profile_updated_at: fosterProfile.updated_at,
+    },
+  };
+}
+
+export async function updateAdminNotes(
+  userId: string,
+  adminNotes: string
+): Promise<{ success?: boolean; error?: string }> {
+  const supabase = await createClient();
+
+  // Get current user and verify admin
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { error: 'Not authenticated' };
+  }
+
+  const { data: adminProfile } = await supabase
+    .from('profiles')
+    .select('org_id, role')
+    .eq('id', user.id)
+    .single();
+
+  if (!adminProfile || adminProfile.role !== 'admin') {
+    return { error: 'Not authorized' };
+  }
+
+  const { error } = await supabase
+    .from('foster_profiles')
+    .update({ admin_notes: adminNotes })
+    .eq('user_id', userId)
+    .eq('org_id', adminProfile.org_id);
+
+  if (error) {
+    return { error: error.message };
+  }
+
+  revalidatePath(`/dashboard/fosters/${userId}`);
+  revalidatePath('/dashboard');
+
+  return { success: true };
 }

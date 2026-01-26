@@ -39,6 +39,8 @@ export default async function ProfilePage() {
         capacity: fosterProfile.capacity,
         species: fosterProfile.species,
         notes: fosterProfile.notes || '',
+        phone: fosterProfile.phone || '',
+        okToText: fosterProfile.ok_to_text || false,
         isAvailable: availability.is_available,
         updatedAt: availability.updated_at,
       }}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
 import { Container } from '@/components/ui/Container';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -162,7 +163,12 @@ export function DashboardClient({ fosters, onboardingStatus }: DashboardClientPr
           return (
             <Card key={foster.user_id} className="p-4">
               <div className="flex items-start justify-between mb-3">
-                <h3 className="font-semibold text-gray-900 dark:text-white">{foster.full_name}</h3>
+                <Link
+                  href={`/dashboard/fosters/${foster.user_id}`}
+                  className="font-semibold text-gray-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
+                >
+                  {foster.full_name}
+                </Link>
                 <div className="flex gap-1">
                   {stale && <Badge variant="stale">Stale</Badge>}
                   <Badge variant={availability}>

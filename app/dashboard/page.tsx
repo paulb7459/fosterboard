@@ -5,6 +5,9 @@ import { getOnboardingStatus } from '@/lib/actions/onboarding';
 import { redirect } from 'next/navigation';
 import { DashboardClient } from './DashboardClient';
 
+// Force dynamic rendering to ensure auth is checked on each request
+export const dynamic = 'force-dynamic';
+
 export default async function DashboardPage() {
   const user = await getAuthUser();
 

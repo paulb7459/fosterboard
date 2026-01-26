@@ -26,8 +26,27 @@ export interface DbFosterProfile {
   capacity: number;
   species: string[];
   notes: string | null;
+  admin_notes: string | null;
+  phone: string | null;
+  ok_to_text: boolean;
   created_at: string;
   updated_at: string;
+}
+
+// Admin view of a single foster's complete profile
+export interface FosterDetail {
+  user_id: string;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  ok_to_text: boolean;
+  capacity: number;
+  species: string[];
+  notes: string | null;
+  admin_notes: string | null;
+  is_available: boolean;
+  availability_updated_at: string;
+  profile_updated_at: string;
 }
 
 export interface DbAvailability {
