@@ -26,22 +26,22 @@ export function Navbar({ initialUser = null }: NavbarProps) {
   const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
-    // If no initialUser from server, check client-side session
+    // Always check client-side session to ensure auth state is current
     const checkSession = async () => {
-      if (!user) {
-        const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user) {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', session.user.id)
-            .single();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', session.user.id)
+          .single();
 
-          setUser({
-            id: session.user.id,
-            role: (profile?.role as UserRole) || 'foster'
-          });
-        }
+        setUser({
+          id: session.user.id,
+          role: (profile?.role as UserRole) || 'foster'
+        });
+      } else {
+        setUser(null);
       }
     };
 
@@ -69,7 +69,7 @@ export function Navbar({ initialUser = null }: NavbarProps) {
     );
 
     return () => subscription.unsubscribe();
-  }, [supabase, user]);
+  }, [supabase]);
 
   const handleSignOut = async () => {
     setUser(null);
@@ -81,7 +81,10 @@ export function Navbar({ initialUser = null }: NavbarProps) {
 
   // Build nav links based on user role
   // Admins see Dashboard, Fosters see their Profile
-  const navLinks = user?.role === 'foster'
+  // No nav links when not logged in
+  const navLinks = !user
+    ? []
+    : user.role === 'foster'
     ? [{ href: '/profile', label: 'My Availability' }]
     : [{ href: '/dashboard', label: 'Dashboard' }];
 
