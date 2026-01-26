@@ -30,6 +30,7 @@ interface ProfileClientProps {
 }
 
 export function ProfileClient({ initialProfile }: ProfileClientProps) {
+  const [fullName, setFullName] = useState(initialProfile.fullName);
   const [isAvailable, setIsAvailable] = useState(initialProfile.isAvailable);
   const [capacity, setCapacity] = useState(initialProfile.capacity);
   const [selectedSpecies, setSelectedSpecies] = useState<string[]>(
@@ -80,6 +81,7 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
 
     try {
       const result = await updateFosterProfile({
+        fullName,
         capacity,
         species: selectedSpecies,
         notes,
@@ -123,7 +125,9 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
     <Container className="py-8">
       <div className="max-w-2xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">My Foster Profile</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            {fullName ? `${fullName}'s Profile` : 'My Foster Profile'}
+          </h1>
           <p className="mt-1 text-gray-600 dark:text-gray-300">
             Manage your availability and fostering preferences.
           </p>
@@ -151,6 +155,21 @@ export function ProfileClient({ initialProfile }: ProfileClientProps) {
                 <span>{message.text}</span>
               </div>
             )}
+
+            <div>
+              <Label htmlFor="fullName">Your Name</Label>
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                This name will be visible to rescue admins.
+              </p>
+              <Input
+                type="text"
+                id="fullName"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Enter your full name"
+                className="w-full"
+              />
+            </div>
 
             <div>
               <Label className="mb-3">Availability</Label>

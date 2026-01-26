@@ -82,6 +82,7 @@ export async function getDashboardFosters(): Promise<{
 }
 
 export async function updateFosterProfile(data: {
+  fullName: string;
   capacity: number;
   species: string[];
   notes: string;
@@ -98,6 +99,19 @@ export async function updateFosterProfile(data: {
     return { error: 'Not authenticated' };
   }
 
+  // Update name in profiles table
+  if (data.fullName) {
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .update({ full_name: data.fullName })
+      .eq('id', user.id);
+
+    if (profileError) {
+      return { error: profileError.message };
+    }
+  }
+
+  // Update foster_profiles table
   const { error } = await supabase
     .from('foster_profiles')
     .update({
