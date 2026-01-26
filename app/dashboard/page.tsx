@@ -2,6 +2,7 @@ import { Container } from '@/components/ui/Container';
 import { getDashboardFosters } from '@/lib/actions/foster';
 import { getAuthUser } from '@/lib/actions/auth';
 import { getOnboardingStatus } from '@/lib/actions/onboarding';
+import { getOrgName } from '@/lib/actions/org';
 import { redirect } from 'next/navigation';
 import { DashboardClient } from './DashboardClient';
 
@@ -15,9 +16,10 @@ export default async function DashboardPage() {
     redirect('/login');
   }
 
-  const [{ fosters, error }, onboardingStatus] = await Promise.all([
+  const [{ fosters, error }, onboardingStatus, { name: orgName }] = await Promise.all([
     getDashboardFosters(),
     getOnboardingStatus(),
+    getOrgName(),
   ]);
 
   if (error) {
@@ -30,5 +32,5 @@ export default async function DashboardPage() {
     );
   }
 
-  return <DashboardClient fosters={fosters} onboardingStatus={onboardingStatus} />;
+  return <DashboardClient fosters={fosters} onboardingStatus={onboardingStatus} orgName={orgName || ''} />;
 }
