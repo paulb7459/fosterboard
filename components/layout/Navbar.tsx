@@ -124,7 +124,7 @@ export function Navbar({ initialUser = null }: NavbarProps) {
             ) : (
               <Link href="/login">
                 <Button variant="primary" size="sm">
-                  Log in
+                  Sign in
                 </Button>
               </Link>
             )}
@@ -204,7 +204,7 @@ export function Navbar({ initialUser = null }: NavbarProps) {
                 className="block px-3 py-2"
               >
                 <Button variant="primary" size="sm" className="w-full">
-                  Log in
+                  Sign in
                 </Button>
               </Link>
             )}
