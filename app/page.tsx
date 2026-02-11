@@ -16,7 +16,7 @@ export default function LandingPage() {
           </p>
 
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/login">
+            <Link href="/login?signup=true">
               <Button size="lg">Start free trial</Button>
             </Link>
             <Link href="/request-pilot">

@@ -7,7 +7,7 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Public routes that don't require auth
-  const publicRoutes = ['/', '/login', '/accept-invite'];
+  const publicRoutes = ['/', '/login', '/accept-invite', '/request-pilot', '/dashboard'];
   const isPublicRoute = publicRoutes.some(
     (route) => pathname === route || pathname.startsWith('/accept-invite')
   );
